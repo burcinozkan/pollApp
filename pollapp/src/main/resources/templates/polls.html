@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Poll</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
+</head>
+<body>
+<body class="container mt-5">
+<h1>Create Poll</h1>
+<form th:action="@{/polls}" method="post" th:object="${poll}">
+    <input type="text" th:field="*{question}" placeholder="Enter question" class="form-control mb-2"/>
+    <input type="text" name="options[0].text" placeholder="Option 1" class="form-control mb-2"/>
+    <input type="text" name="options[1].text" placeholder="Option 2" class="form-control mb-2"/>
+    <button type="submit" class="btn btn-primary">Create</button>
+</form>
+<button type="button" onclick="addOption()">Add Option</button>
+<div id="options-container"></div>
+<script>
+    let index = 0;
+    function addOption() {
+        const container = document.getElementById("options-container");
+        container.insertAdjacentHTML("beforeend",
+            `<input type="text" name="options[${index}].text" class="form-control mb-2" placeholder="Option ${index+1}" />`);
+        index++;
+    }
+</script>
+
+
+<hr>
+
+<h2>Available Polls</h2>
+<div th:each="poll : ${polls}" class="mb-4">
+    <h4 th:text="${poll.question}"></h4>
+    <ul>
+        <li th:each="opt : ${poll.options}">
+            <span th:text="${opt.text}"></span>
+            (<span th:text="${opt.vote}"></span> votes)
+            <form th:action="@{/vote/{id}(id=${opt.id})}" method="post" style="display:inline">
+                <button class="btn btn-sm btn-success">Vote</button>
+            </form>
+        </li>
+    </ul>
+</div>
+</body>
+</html>
